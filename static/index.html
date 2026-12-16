@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- SITE NAME: change it only here -->
+  <meta name="brand" content="EmotiSense" />
+  <!-- API URL: leave empty when FastAPI serves this page. Else e.g. http://127.0.0.1:8000 -->
+  <meta name="emotisense-api" content="http://127.0.0.1:8000" />
+
+  <title>EmotiSense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@300;400;600&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="floaters" id="floaters" aria-hidden="true"></div>
+  <canvas id="spark" class="spark" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="side" id="side">
+      <a href="#home" class="brand"><span class="brand-orb"></span><span data-brand>EmotiSense</span></a>
+
+      <nav class="menu" id="menu" aria-label="Main">
+        <a href="#home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+        <a href="#analyzer"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Analyzer</a>
+        <a href="#insights"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</a>
+        <a href="#history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</a>
+        <a href="#how"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>How it works</a>
+        <a href="#about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>About</a>
+      </nav>
+
+      <div class="side-card">
+        <img data-emo="joy" alt="" class="side-emoji" />
+        <b>6 emotions</b>
+        <span>Powered by BiGRU</span>
+        <div class="status" id="status" role="status"><i></i><span>Checking…</span></div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <!-- ============ MAIN ============ -->
+    <main class="main">
+      <header class="top">
+        <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+        <div class="greet">
+          <h1>Hi there <img data-emo="joy" alt="" class="wave" /></h1>
+          <p>Here's how your words feel.</p>
+        </div>
+        <div class="top-r">
+          <div class="mini-status" id="miniStatus"><i></i></div>
+        </div>
+      </header>
+
+      <!-- HERO / CHAT COMPOSER -->
+      <section class="glass hero rv" id="home">
+        <div class="glow" aria-hidden="true"></div>
+
+        <div class="stage" id="stage" aria-hidden="true">
+          <div class="floor"></div>
+          <div class="orb"><span></span></div>
+          <div class="tilt3d">
+            <div class="ring3d">
+              <i class="orbit o1"></i><i class="orbit o2"></i><i class="orbit o3"></i>
+              <b class="mote" style="--y:-70px;--r:120px;--t:9s;--d:0s"></b>
+              <b class="mote" style="--y:50px;--r:170px;--t:13s;--d:-4s"></b>
+              <b class="mote" style="--y:-30px;--r:205px;--t:17s;--d:-9s"></b>
+              <b class="mote" style="--y:90px;--r:140px;--t:11s;--d:-2s"></b>
+              <b class="mote" style="--y:-95px;--r:190px;--t:15s;--d:-7s"></b>
+              <b class="mote" style="--y:20px;--r:230px;--t:21s;--d:-12s"></b>
+              <b class="mote" style="--y:-55px;--r:155px;--t:12s;--d:-6s"></b>
+              <b class="mote" style="--y:70px;--r:215px;--t:19s;--d:-15s"></b>
+              <div class="slot" data-e="joy" style="--i:0"><img data-emo="joy" alt="" /></div>
+              <div class="slot" data-e="sadness" style="--i:1"><img data-emo="sadness" alt="" /></div>
+              <div class="slot" data-e="love" style="--i:2"><img data-emo="love" alt="" /></div>
+              <div class="slot" data-e="anger" style="--i:3"><img data-emo="anger" alt="" /></div>
+              <div class="slot" data-e="fear" style="--i:4"><img data-emo="fear" alt="" /></div>
+              <div class="slot" data-e="surprise" style="--i:5"><img data-emo="surprise" alt="" /></div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="hero-title">How are you <mark>feeling</mark>?</h2>
+
+        <div class="composer" id="analyzer">
+          <textarea id="textInput" rows="3" maxlength="2000"
+            placeholder="Express your thoughts and predict your emotions..."
+            aria-label="Your text"></textarea>
+
+          <div class="c-bar">
+            <div class="chips" id="examples">
+              <button type="button" data-text="I feel so happy and excited today"><img data-emo="joy" alt="" />Happy</button>
+              <button type="button" data-text="I miss her so much and I cannot stop crying"><img data-emo="sadness" alt="" />Sad</button>
+              <button type="button" data-text="I am so in love with you"><img data-emo="love" alt="" />Love</button>
+              <button type="button" data-text="I am furious that they lied to me again"><img data-emo="anger" alt="" />Angry</button>
+              <button type="button" data-text="I am terrified of what might happen tomorrow"><img data-emo="fear" alt="" />Scared</button>
+              <button type="button" data-text="I cannot believe this just happened"><img data-emo="surprise" alt="" />Shocked</button>
+            </div>
+            <div class="c-act">
+              <span class="count" id="counter">0 / 2000</span>
+              <button type="button" class="ghost" id="clearBtn" hidden>Clear</button>
+              <button type="button" class="btn btn-hot" id="analyzeBtn">
+                <span class="lbl">Analyze Emotion</span>
+                <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              </button>
+            </div>
+          </div>
+          <p class="err" id="error" role="alert" hidden></p>
+        </div>
+      </section>
+
+      <!-- STAT CARDS -->
+      <section class="stats" id="insights" aria-live="polite">
+        <article class="glass stat tilt rv" style="--i:0">
+          <span class="ico" id="icoEmo"><img id="sImg" alt="" hidden /></span>
+          <div><small>Emotion</small><b id="sEmo">—</b><i id="sEmoSub">Waiting</i></div>
+        </article>
+        <article class="glass stat tilt rv" style="--i:1">
+          <span class="ico ico-a"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg></span>
+          <div><small>Confidence</small><b id="sConf">—</b><i id="sConfSub">Waiting</i></div>
+        </article>
+        <article class="glass stat tilt rv" style="--i:2">
+          <span class="ico" id="icoRun"><img id="sImg2" alt="" hidden /></span>
+          <div><small>Runner-up</small><b id="sRun">—</b><i id="sRunSub">Waiting</i></div>
+        </article>
+        <article class="glass stat tilt rv" style="--i:3">
+          <span class="ico ico-b"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6M9 13h4"/></svg></span>
+          <div><small>Analyses</small><b id="sCount">0</b><i>This session</i></div>
+        </article>
+      </section>
+
+      <!-- CHART + RING -->
+      <section class="row2">
+        <article class="glass chart-card rv">
+          <div class="card-h"><h3>Probability overview</h3><span class="tag" id="chartTag">Waiting</span></div>
+          <div class="chart" id="chart">
+            <svg viewBox="0 0 640 230" id="chartSvg" aria-hidden="true">
+              <defs>
+                <linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" style="stop-color:var(--a);stop-opacity:.75" />
+                  <stop offset="1" style="stop-color:var(--b);stop-opacity:0" />
+                </linearGradient>
+                <linearGradient id="lineG" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" style="stop-color:var(--a)" />
+                  <stop offset="1" style="stop-color:var(--b)" />
+                </linearGradient>
+              </defs>
+              <g class="grid-l" id="gridL"></g>
+              <path id="area" class="area" d="" />
+              <path id="line" class="line" d="" />
+              <g id="dots"></g>
+            </svg>
+            <div class="tip" id="tip" hidden></div>
+          </div>
+          <div class="xlabels" id="xlabels"></div>
+        </article>
+
+        <article class="glass ring-card rv">
+          <div class="card-h"><h3>Confidence</h3></div>
+          <div class="ring" id="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" style="stop-color:var(--a)" /><stop offset="1" style="stop-color:var(--b)" />
+                </linearGradient>
+              </defs>
+              <circle class="r-bg" cx="60" cy="60" r="52" />
+              <circle class="r-fg" id="ringFg" cx="60" cy="60" r="52" />
+            </svg>
+            <b id="pct">0%</b>
+          </div>
+          <ul class="legend" id="legend"></ul>
+        </article>
+      </section>
+
+      <!-- HOW + STATUS + HISTORY -->
+      <section class="row3">
+        <div class="col">
+          <article class="glass how rv" id="how">
+            <div class="card-h"><h3>How it works</h3></div>
+            <ol class="flow">
+              <li style="--i:0"><div class="tile"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><b>Input</b><span>You type</span></li>
+              <li style="--i:1"><div class="tile"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7M17 5l3 3-3 3"/></svg></div><b>Clean</b><span>Tidy text</span></li>
+              <li style="--i:2"><div class="tile"><svg viewBox="0 0 24 24"><path d="M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4zM9 7h6M7 9v6M17 9v6M9 17h6"/></svg></div><b>Tokens</b><span>Words to numbers</span></li>
+              <li style="--i:3"><div class="tile"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></div><b>BiGRU</b><span>Deep model</span></li>
+              <li style="--i:4"><div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/></svg></div><b>Emotion</b><span>Your result</span></li>
+            </ol>
+          </article>
+
+          <article class="glass sys rv">
+            <div class="card-h"><h3>System status</h3></div>
+            <div class="sys-row">
+              <div><i class="d" id="dApi"></i><b>API server</b><span id="tApi">Checking…</span></div>
+              <div><i class="d" id="dModel"></i><b>BiGRU model</b><span id="tModel">Checking…</span></div>
+              <div><i class="d ok"></i><b>Response time</b><span id="tMs">—</span></div>
+            </div>
+          </article>
+        </div>
+
+        <article class="glass hist rv" id="history">
+          <div class="card-h"><h3>History</h3><button type="button" class="ghost" id="histClear" hidden>Clear</button></div>
+          <ul class="hist-list" id="histList"></ul>
+          <p class="hist-empty" id="histEmpty">Nothing yet. Analyze something.</p>
+        </article>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="about" id="about">
+        <h2 class="h2 rv">Six <mark>emotions</mark></h2>
+        <div class="cards">
+          <article class="glass ecard rv tilt" data-e="joy"><img data-emo="joy" alt="" /><h3>Joy</h3></article>
+          <article class="glass ecard rv tilt" data-e="sadness"><img data-emo="sadness" alt="" /><h3>Sadness</h3></article>
+          <article class="glass ecard rv tilt" data-e="love"><img data-emo="love" alt="" /><h3>Love</h3></article>
+          <article class="glass ecard rv tilt" data-e="anger"><img data-emo="anger" alt="" /><h3>Anger</h3></article>
+          <article class="glass ecard rv tilt" data-e="fear"><img data-emo="fear" alt="" /><h3>Fear</h3></article>
+          <article class="glass ecard rv tilt" data-e="surprise"><img data-emo="surprise" alt="" /><h3>Surprise</h3></article>
+        </div>
+        <div class="stack rv">
+          <span>NLP</span><span>Preprocessing</span><span>Tokenization</span><span>BiGRU</span><span>Deep Learning</span><span>FastAPI</span>
+        </div>
+      </section>
+
+      <footer class="foot"><span data-brand>EmotiSense</span><span>BiGRU · FastAPI</span></footer>
+    </main>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
