@@ -2,8 +2,16 @@
   "use strict";
 
   /* ---------- Config ---------- */
+    const EMOJI_DATA = {
+    joy: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f60a.png",
+    sadness: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f622.png",
+    love: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f970.png",
+    anger: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f621.png",
+    fear: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f628.png",
+    surprise: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f632.png"
+  };
   const metaApi = document.querySelector('meta[name="emotisense-api"]')?.content?.trim();
-  const API_BASE = "https://emotion-prediction-973y.onrender.com";
+  const API_BASE = (metaApi || "https://emotion-prediction-973y.onrender.com").replace(/\/+$/, "");
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const CAN_HOVER = matchMedia("(hover: hover)").matches;
   const MAX_CHARS = 2000;
