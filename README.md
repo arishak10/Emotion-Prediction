@@ -6,7 +6,7 @@ The application analyzes user-input text and predicts the most likely emotion al
 
 ## Live Demo
 
-[Try EmotiSense AI](https://emotion-prediction-973y.onrender.com)
+[Try EmotiSense ](https://emotion-prediction-973y.onrender.com)
 
 ## Project Overview
 
